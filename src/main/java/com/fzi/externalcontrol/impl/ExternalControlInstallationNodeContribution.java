@@ -67,7 +67,9 @@ public class ExternalControlInstallationNodeContribution implements Installation
 
   @Override
   public void generateScript(ScriptWriter writer) {
-    programRequested = false;
+    sender = new RequestProgram(getHostIP(), getCustomPort());
+    sender.requestAndSplitProgram();
+    writer.appendRaw(sender.getHeader());
   }
 
   // IP helper functions
@@ -170,16 +172,6 @@ public class ExternalControlInstallationNodeContribution implements Installation
   }
 
   public String getControlLoop(ScriptWriter writer) {
-    if (programRequested == false) {
-      // Request and split the program
-      sender = new RequestProgram(getHostIP(), getCustomPort());
-      sender.requestAndSplitProgram();
-
-      // Append header to the ur program.
-      writer.appendRaw(sender.getHeader());
-
-      programRequested = true;
-    }
     return sender.getControlLoop();
   }
 }
